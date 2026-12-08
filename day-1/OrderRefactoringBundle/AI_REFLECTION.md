@@ -1,0 +1,8 @@
+
+Claude was effective at identifying the tax calculation logic as a good candidate for the Strategy Pattern. It separated country-specific rules into `ITaxStrategy` implementations, introduced `TaxCalculator` to select the appropriate strategy, and kept the default tax calculation as a fallback. This made adding another country's tax rule possible without changing `OrderService`. I would still review the fallback behavior, country-code matching, and dependency injection registrations carefully. 
+
+Copilot saved time when writing repetitive unit-test setup. I used it to extend `OrderServiceTests` with validation cases for negative, zero, and excessively large quantities. However, its first suggestion was incomplete: it created the test setup but left out the actual assertion and execution. I had to explicitly ask it to provide only the missing Act and Assert sections. I also checked that the tests expected `OrderValidationException` rather than merely checking that some exception occurred.
+
+At 2 AM IST while debugging production, I would reach for Claude first, especially if the issue involved complex business logic or interactions between multiple components. I would use it to investigate the root cause, understand the affected code paths, and evaluate possible fixes. I would then use Copilot for focused changes or test generation inside the editor. Regardless of the tool, I would verify the proposed fix, review the diff, and run relevant tests before shipping anything.
+
+The main lesson was that AI can accelerate implementation, but reviewing the generated code and verifying its behavior remain my responsibility.
