@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using OrdersApi.Data;
 using OrdersApi.Repositories;
 using OrdersApi.Services;
+using OrdersApi.Services.Tax;
+using OrdersApi.Services.Tax.Strategies;
 using OrdersApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +16,12 @@ builder.Services.AddDbContext<OrdersDbContext>(options =>
 
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+
+// Tax strategies: register one ITaxStrategy per country with its own rules.
+// DefaultTaxStrategy is the fallback only and is deliberately not an ITaxStrategy.
+builder.Services.AddSingleton<ITaxStrategy, UsTaxStrategy>();
+builder.Services.AddSingleton<DefaultTaxStrategy>();
+builder.Services.AddSingleton<ITaxCalculator, TaxCalculator>();
 
 var app = builder.Build();
 

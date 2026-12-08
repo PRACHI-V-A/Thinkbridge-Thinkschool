@@ -2,10 +2,11 @@ using OrdersApi.DTOs;
 using OrdersApi.Exceptions;
 using OrdersApi.Models;
 using OrdersApi.Repositories;
+using OrdersApi.Services.Tax;
 
 namespace OrdersApi.Services;
 
-public sealed class OrderService(IOrderRepository repository) : IOrderService
+public sealed class OrderService(IOrderRepository repository, ITaxCalculator taxCalculator) : IOrderService
 {
     public async Task<OrderResponse> CreateAsync(
         CreateOrderRequest request,
@@ -124,8 +125,7 @@ public sealed class OrderService(IOrderRepository repository) : IOrderService
             shipping += 15m;
         }
 
-        var taxRate = country == "US" ? 0.08m : 0.15m;
-        var tax = (subtotal - discount) * taxRate;
+        var tax = taxCalculator.Calculate(new TaxContext(country, postalCode, subtotal, discount));
         var total = Math.Max(0m, subtotal - discount + shipping + tax);
         var order = new Order
         {

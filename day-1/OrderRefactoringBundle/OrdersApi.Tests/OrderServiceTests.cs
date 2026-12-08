@@ -3,6 +3,8 @@ using OrdersApi.Exceptions;
 using OrdersApi.Models;
 using OrdersApi.Repositories;
 using OrdersApi.Services;
+using OrdersApi.Services.Tax;
+using OrdersApi.Services.Tax.Strategies;
 
 namespace OrdersApi.Tests;
 
@@ -12,7 +14,7 @@ public sealed class OrderServiceTests
     public async Task CreateAsync_RejectsMissingCustomer()
     {
         var repository = new FakeOrderRepository();
-        var service = new OrderService(repository);
+        var service = new OrderService(repository, CreateTaxCalculator());
         var request = ValidRequest();
         request.Customer = null;
 
@@ -29,7 +31,7 @@ public sealed class OrderServiceTests
         var repository = new FakeOrderRepository();
         repository.Products[10] = new Product { Id = 10, Name = "Keyboard", Price = 20m, IsActive = true };
         repository.Products[11] = new Product { Id = 11, Name = "Mouse", Price = 15m, IsActive = true };
-        var service = new OrderService(repository);
+        var service = new OrderService(repository, CreateTaxCalculator());
         var request = ValidRequest();
         request.Lines =
         [
@@ -49,7 +51,7 @@ public sealed class OrderServiceTests
     public async Task CreateAsync_RejectsUnknownProductInsteadOfUsingClientPrice()
     {
         var repository = new FakeOrderRepository();
-        var service = new OrderService(repository);
+        var service = new OrderService(repository, CreateTaxCalculator());
         var request = ValidRequest();
         request.Lines =
         [
@@ -62,6 +64,9 @@ public sealed class OrderServiceTests
         Assert.Contains("999", exception.Message);
         Assert.Null(repository.SavedOrder);
     }
+
+    private static TaxCalculator CreateTaxCalculator() =>
+        new([new UsTaxStrategy()], new DefaultTaxStrategy());
 
     private static CreateOrderRequest ValidRequest() => new()
     {
