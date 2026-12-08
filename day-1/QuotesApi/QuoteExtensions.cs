@@ -7,6 +7,8 @@ using QuotesApi.Data;
 using QuotesApi.Models;
 namespace QuotesApi;
 
+using QuotesApi.Collections;
+
 public static class QuoteExtensions
 {
     // Configure SQLite and Dependency Injection
@@ -21,6 +23,7 @@ public static class QuoteExtensions
             options.UseSqlite(connectionString));
 
         services.AddScoped<IQuoteRepository, QuoteRepository>();
+        services.AddScoped<ICollectionRepository, CollectionRepository>();
 
         return services;
     }

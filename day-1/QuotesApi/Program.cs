@@ -1,5 +1,5 @@
 using QuotesApi;
-
+using QuotesApi.Collections;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -12,4 +12,5 @@ await app.ApplyMigrationsAsync();
 
 app.MapQuoteEndpoints();
 
+app.MapCollectionEndpoints();
 app.Run();
