@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi.Tests\\QuotesApi.Tests.csproj": {}
+    "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi.Tests\\QuotesApi.Tests.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi.Tests\\QuotesApi.Tests.csproj": {
+    "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi.Tests\\QuotesApi.Tests.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi.Tests\\QuotesApi.Tests.csproj",
+        "projectUniqueName": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi.Tests\\QuotesApi.Tests.csproj",
         "projectName": "QuotesApi.Tests",
-        "projectPath": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi.Tests\\QuotesApi.Tests.csproj",
+        "projectPath": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi.Tests\\QuotesApi.Tests.csproj",
         "packagesPath": "C:\\Users\\Prachi\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi.Tests\\obj\\",
+        "outputPath": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi.Tests\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Prachi\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -27,8 +27,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj": {
-                "projectPath": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj"
+              "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj": {
+                "projectPath": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj"
               }
             }
           }
@@ -50,6 +50,10 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
+            "Microsoft.AspNetCore.Mvc.Testing": {
+              "target": "Package",
+              "version": "[10.0.0, )"
+            },
             "Microsoft.NET.Test.Sdk": {
               "target": "Package",
               "version": "[18.12.0, )"
@@ -363,14 +367,14 @@
         }
       }
     },
-    "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj": {
+    "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj",
+        "projectUniqueName": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj",
         "projectName": "QuotesApi",
-        "projectPath": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj",
+        "projectPath": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj",
         "packagesPath": "C:\\Users\\Prachi\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\obj\\",
+        "outputPath": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Prachi\\AppData\\Roaming\\NuGet\\NuGet.Config"

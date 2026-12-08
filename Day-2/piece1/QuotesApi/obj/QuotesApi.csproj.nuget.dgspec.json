@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj": {}
+    "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj": {
+    "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj",
+        "projectUniqueName": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj",
         "projectName": "QuotesApi",
-        "projectPath": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\QuotesApi.csproj",
+        "projectPath": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\QuotesApi.csproj",
         "packagesPath": "C:\\Users\\Prachi\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Prachi\\thinkschool\\day-2\\QuotesApi\\obj\\",
+        "outputPath": "C:\\Users\\Prachi\\thinkschool\\Day-2\\piece1\\QuotesApi\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Prachi\\AppData\\Roaming\\NuGet\\NuGet.Config"
