@@ -116,4 +116,57 @@ public sealed class OrderServiceTests
             return Task.CompletedTask;
         }
     }
+
+    // Test: validation rejects orders with negative quantity//
+    [Fact]
+    public async Task CreateAsync_RejectsNegativeQuantity()
+    {
+        var repository = new FakeOrderRepository();
+        repository.Products[10] = new Product { Id = 10, Name = "Keyboard", Price = 20m, IsActive = true };
+        var service = new OrderService(repository, CreateTaxCalculator());
+        var request = ValidRequest();
+        request.Lines =
+        [
+            new CreateOrderLineRequest { ProductId = 10, Quantity = -1, UnitPrice = 20m }
+        ];
+
+        var exception = await Assert.ThrowsAsync<OrderValidationException>(
+            () => service.CreateAsync(request, null, CancellationToken.None));
+    }
+
+
+    // Test: validation rejects orders with zero quantity
+    [Fact]
+    public async Task CreateAsync_RejectsZeroQuantity()
+    {
+        var repository = new FakeOrderRepository();
+        repository.Products[10] = new Product { Id = 10, Name = "Keyboard", Price = 20m, IsActive = true };
+        var service = new OrderService(repository, CreateTaxCalculator());
+        var request = ValidRequest();
+        request.Lines =
+        [
+            new CreateOrderLineRequest { ProductId = 10, Quantity = 0, UnitPrice = 20m }
+        ];
+
+        await Assert.ThrowsAsync<OrderValidationException>(
+            () => service.CreateAsync(request, null, CancellationToken.None));
+    }
+
+        // Test: validation rejects orders with quantity above 999
+    [Fact]
+    public async Task CreateAsync_RejectsQuantityAbove999()
+    {
+        var repository = new FakeOrderRepository();
+        repository.Products[10] = new Product { Id = 10, Name = "Keyboard", Price = 20m, IsActive = true };
+        var service = new OrderService(repository, CreateTaxCalculator());
+        var request = ValidRequest();
+        request.Lines =
+        [
+            new CreateOrderLineRequest { ProductId = 10, Quantity = 1000, UnitPrice = 20m }
+        ];
+
+        await Assert.ThrowsAsync<OrderValidationException>(
+            () => service.CreateAsync(request, null, CancellationToken.None));
+    }
+
 }
