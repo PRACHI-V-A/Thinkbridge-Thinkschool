@@ -1,9 +1,15 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
 using QuotesApi.Data;
 
 namespace QuotesApi.Tests;
@@ -85,6 +91,74 @@ public class QuoteAuthorizationTests
 
         using var getResponse = await client.GetAsync($"/api/quotes/{quoteId}");
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostQuote_WithExpiredJwt_Returns401()
+    {
+        await using var factory = new TestWebApplicationFactory(useTestAuthentication: false);
+        using var client = factory.CreateClient();
+
+        var token = MintJwt(factory, expiresUtc: DateTime.UtcNow.AddMinutes(-5));
+
+        using var response = await PostQuoteWithBearerAsync(client, token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostQuote_WithValidJwt_Returns201_ControlForExpiredJwt()
+    {
+        await using var factory = new TestWebApplicationFactory(useTestAuthentication: false);
+        using var client = factory.CreateClient();
+
+        var token = MintJwt(factory, expiresUtc: DateTime.UtcNow.AddMinutes(15));
+
+        using var response = await PostQuoteWithBearerAsync(client, token);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    private static string MintJwt(
+        TestWebApplicationFactory factory,
+        DateTime expiresUtc)
+    {
+        var configuration = factory.Services.GetRequiredService<IConfiguration>();
+
+        var credentials = new SigningCredentials(
+            new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(configuration["Jwt:Secret"]!)),
+            SecurityAlgorithms.HmacSha256);
+
+        var token = new JwtSecurityToken(
+            issuer: configuration["Jwt:Issuer"],
+            audience: configuration["Jwt:Audience"],
+            claims:
+            [
+                new Claim(ClaimTypes.NameIdentifier, UserB.UserId),
+                new Claim("scope", QuotesWriteScope)
+            ],
+            // notBefore must precede expires, or the constructor throws for past expiry.
+            notBefore: DateTime.UtcNow.AddMinutes(-30),
+            expires: expiresUtc,
+            signingCredentials: credentials);
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    private static Task<HttpResponseMessage> PostQuoteWithBearerAsync(
+        HttpClient client,
+        string token)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/quotes")
+        {
+            Content = JsonContent.Create(new CreateQuoteRequest(
+                "Test Author", "Test quote text."))
+        };
+
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        return client.SendAsync(request);
     }
 
     private static Task<HttpResponseMessage> PostQuoteAsync(

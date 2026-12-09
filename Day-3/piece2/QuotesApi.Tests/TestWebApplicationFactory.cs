@@ -12,6 +12,13 @@ namespace QuotesApi.Tests;
 public class TestWebApplicationFactory
     : WebApplicationFactory<Program>
 {
+    private readonly bool _useTestAuthentication;
+
+    public TestWebApplicationFactory(bool useTestAuthentication = true)
+    {
+        _useTestAuthentication = useTestAuthentication;
+    }
+
     public BlockingCollectionRepository BlockingRepository { get; } =
         new();
 
@@ -23,6 +30,9 @@ public class TestWebApplicationFactory
     protected override void ConfigureWebHost(
         IWebHostBuilder builder)
     {
+        builder.UseEnvironment("Development");
+        builder.UseSetting("Jwt:RefreshTokenDays", "7");
+
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<ICollectionRepository>();
@@ -34,6 +44,9 @@ public class TestWebApplicationFactory
             services.RemoveAll<QuotesDbContext>();
             services.AddDbContext<QuotesDbContext>(options =>
                 options.UseSqlite($"Data Source={_databasePath}"));
+
+            if (!_useTestAuthentication)
+                return;
 
             services.AddAuthentication()
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(
