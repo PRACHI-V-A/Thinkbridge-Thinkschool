@@ -1,0 +1,33 @@
+
+name: Day 3 - Quotes API CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Day-3/piece2/**'
+      - '.github/workflows/day3-quotes-api.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Day-3/piece2/**'
+      - '.github/workflows/day3-quotes-api.yml'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build Quotes API
+        run: dotnet build Day-3/piece2/QuotesApi/QuotesApi.csproj --configuration Release
+
+      - name: Run integration tests
+        run: dotnet test Day-3/piece2/QuotesApi.Tests/QuotesApi.Tests.csproj --configuration Release
