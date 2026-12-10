@@ -7,12 +7,14 @@ on:
     paths:
       - 'Day-3/piece2/**'
       - 'Day-3/piece3/**'
+      - 'Day-3/piece4/**'
       - '.github/workflows/day3-quotes-api.yml'
   pull_request:
     branches: [main]
     paths:
       - 'Day-3/piece2/**'
       - 'Day-3/piece3/**'
+      - 'Day-3/piece4/**'
       - '.github/workflows/day3-quotes-api.yml'
 
 jobs:
@@ -34,8 +36,15 @@ jobs:
       - name: Build Day 3 piece3 Quotes API
         run: dotnet build Day-3/piece3/QuotesApi/QuotesApi.csproj --configuration Release
 
+      - name: Build Day 3 piece4 Quotes API
+        run: dotnet build Day-3/piece4/QuotesApi/QuotesApi.csproj --configuration Release
+
       - name: Run integration tests
         run: dotnet test Day-3/piece2/QuotesApi.Tests/QuotesApi.Tests.csproj --configuration Release
 
       - name: Run Day 3 piece3 integration tests
         run: dotnet test Day-3/piece3/QuotesApi.Tests/Quotes.Tests.Integration.csproj --configuration Release
+
+      # Testcontainers starts SQL Server 2022 itself; the ubuntu-latest runner ships with Docker.
+      - name: Run Day 3 piece4 integration tests (SQL Server via Testcontainers)
+        run: dotnet test Day-3/piece4/QuotesApi.Tests/Quotes.Tests.Integration.csproj --configuration Release
