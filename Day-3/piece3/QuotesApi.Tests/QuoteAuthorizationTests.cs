@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -20,7 +21,6 @@ public class QuoteAuthorizationTests
 
     private static readonly TestIdentity UserA = new("user-a", QuotesWriteScope);
     private static readonly TestIdentity UserB = new("user-b", QuotesWriteScope);
-    private static readonly TestIdentity UserWithoutScope = new("user-no-scope");
 
     [Fact]
     public async Task PostQuote_WithoutAuthentication_Returns401()
@@ -34,12 +34,29 @@ public class QuoteAuthorizationTests
     }
 
     [Fact]
-    public async Task PostQuote_WithoutQuotesWriteScope_Returns403()
+    public async Task PostQuote_WithMalformedJwt_Returns401()
     {
-        await using var factory = new TestWebApplicationFactory();
+        await using var factory = new TestWebApplicationFactory(
+            useTestAuthentication: false);
         using var client = factory.CreateClient();
 
-        using var response = await PostQuoteAsync(client, UserWithoutScope);
+        using var response = await PostQuoteWithBearerAsync(client, "not-a-jwt");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task PostQuote_WithoutQuotesWriteScope_Returns403()
+    {
+        await using var factory = new TestWebApplicationFactory(
+            useTestAuthentication: false);
+        using var client = factory.CreateClient();
+        var token = MintJwt(
+            factory,
+            DateTime.UtcNow.AddMinutes(15),
+            includeQuotesWriteScope: false);
+
+        using var response = await PostQuoteWithBearerAsync(client, token);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -47,7 +64,8 @@ public class QuoteAuthorizationTests
     [Fact]
     public async Task PostQuote_WithQuotesWriteScope_Returns201_AndPersistsOwnerId()
     {
-        await using var factory = new TestWebApplicationFactory();
+        await using var factory = new TestWebApplicationFactory(
+            useTestAuthentication: true);
         using var client = factory.CreateClient();
 
         using var response = await PostQuoteAsync(client, UserB);
@@ -62,7 +80,8 @@ public class QuoteAuthorizationTests
     [Fact]
     public async Task DeleteQuote_ByNonOwner_Returns403_AndQuoteRemains()
     {
-        await using var factory = new TestWebApplicationFactory();
+        await using var factory = new TestWebApplicationFactory(
+            useTestAuthentication: true);
         using var client = factory.CreateClient();
 
         var quoteId = await CreateQuoteAsync(client, UserB);
@@ -78,7 +97,8 @@ public class QuoteAuthorizationTests
     [Fact]
     public async Task DeleteQuote_ByOwner_Returns204_AndQuoteIsDeleted()
     {
-        await using var factory = new TestWebApplicationFactory();
+        await using var factory = new TestWebApplicationFactory(
+            useTestAuthentication: true);
         using var client = factory.CreateClient();
 
         var quoteId = await CreateQuoteAsync(client, UserB);
@@ -91,6 +111,35 @@ public class QuoteAuthorizationTests
 
         using var getResponse = await client.GetAsync($"/api/quotes/{quoteId}");
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteQuote_WithoutAuthentication_Returns401()
+    {
+        await using var factory = new TestWebApplicationFactory(
+            useTestAuthentication: true);
+        using var client = factory.CreateClient();
+        var quoteId = await CreateQuoteAsync(client, UserB);
+
+        using var response = await DeleteQuoteAsync(
+            client, quoteId, identity: null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        using var getResponse = await client.GetAsync($"/api/quotes/{quoteId}");
+        getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task DeleteQuote_WithUnknownId_ReturnsNotFound()
+    {
+        await using var factory = new TestWebApplicationFactory(
+            useTestAuthentication: true);
+        using var client = factory.CreateClient();
+
+        using var response = await DeleteQuoteAsync(
+            client, 987654, UserA);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -121,7 +170,8 @@ public class QuoteAuthorizationTests
 
     private static string MintJwt(
         TestWebApplicationFactory factory,
-        DateTime expiresUtc)
+        DateTime expiresUtc,
+        bool includeQuotesWriteScope = true)
     {
         var configuration = factory.Services.GetRequiredService<IConfiguration>();
 
@@ -130,14 +180,17 @@ public class QuoteAuthorizationTests
                 Encoding.UTF8.GetBytes(configuration["Jwt:Secret"]!)),
             SecurityAlgorithms.HmacSha256);
 
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, UserB.UserId)
+        };
+        if (includeQuotesWriteScope)
+            claims.Add(new Claim("scope", QuotesWriteScope));
+
         var token = new JwtSecurityToken(
             issuer: configuration["Jwt:Issuer"],
             audience: configuration["Jwt:Audience"],
-            claims:
-            [
-                new Claim(ClaimTypes.NameIdentifier, UserB.UserId),
-                new Claim("scope", QuotesWriteScope)
-            ],
+            claims: claims,
             // notBefore must precede expires, or the constructor throws for past expiry.
             notBefore: DateTime.UtcNow.AddMinutes(-30),
             expires: expiresUtc,

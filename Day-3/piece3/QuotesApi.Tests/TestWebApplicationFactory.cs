@@ -8,6 +8,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using QuotesApi.Data;
 using QuotesApi.Common;
+using Microsoft.AspNetCore.TestHost;
 namespace QuotesApi.Tests;
 
 public class TestWebApplicationFactory
@@ -15,25 +16,29 @@ public class TestWebApplicationFactory
 {
     private readonly bool _useTestAuthentication;
     private readonly bool _useBlockingCollectionRepository;
-    private readonly IClock? _clockOverride;
+    private readonly IClock _clock;
+    private readonly string _connectionString;
+    private readonly SqliteConnection _keepAliveConnection;
 
     public TestWebApplicationFactory(
-        bool useTestAuthentication = true,
-        bool useBlockingCollectionRepository = true,
+        bool useTestAuthentication = false,
+        bool useBlockingCollectionRepository = false,
         IClock? clockOverride = null)
     {
         _useTestAuthentication = useTestAuthentication;
         _useBlockingCollectionRepository = useBlockingCollectionRepository;
-        _clockOverride = clockOverride;
+        _clock = clockOverride ?? new FakeClock
+        {
+            UtcNow = DateTimeOffset.UtcNow
+        };
+        _connectionString =
+            $"Data Source=quotes-tests-{Guid.NewGuid():N};Mode=Memory;Cache=Shared;Pooling=False";
+        _keepAliveConnection = new SqliteConnection(_connectionString);
+        _keepAliveConnection.Open();
     }
 
     public BlockingCollectionRepository BlockingRepository { get; } =
         new();
-
-    // Each factory gets its own SQLite file so tests never share data.
-    private readonly string _databasePath = Path.Combine(
-        Path.GetTempPath(),
-        $"quotes-tests-{Guid.NewGuid():N}.db");
 
     protected override void ConfigureWebHost(
         IWebHostBuilder builder)
@@ -41,12 +46,12 @@ public class TestWebApplicationFactory
         builder.UseEnvironment("Development");
         builder.UseSetting("Jwt:RefreshTokenDays", "7");
 
-        builder.ConfigureServices(services =>
+        builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<DbContextOptions<QuotesDbContext>>();
             services.RemoveAll<QuotesDbContext>();
             services.AddDbContext<QuotesDbContext>(options =>
-                options.UseSqlite($"Data Source={_databasePath}"));
+                options.UseSqlite(_connectionString));
 
             if (_useBlockingCollectionRepository)
             {
@@ -55,11 +60,8 @@ public class TestWebApplicationFactory
                     BlockingRepository);
             }
 
-            if (_clockOverride is not null)
-            {
-                services.RemoveAll<IClock>();
-                services.AddSingleton<IClock>(_clockOverride);
-            }
+            services.RemoveAll<IClock>();
+            services.AddSingleton(_clock);
 
             if (!_useTestAuthentication)
                 return;
@@ -82,17 +84,6 @@ public class TestWebApplicationFactory
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-
-        // Pooled connections keep the file open, so release them before deleting.
-        SqliteConnection.ClearAllPools();
-
-        try
-        {
-            File.Delete(_databasePath);
-        }
-        catch (IOException)
-        {
-            // Temp file cleanup is best-effort.
-        }
+        _keepAliveConnection.Dispose();
     }
 }
